@@ -1,0 +1,82 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:14333:1433"
+    volumes:
+      - sql-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd
+          -S localhost -U sa -C -b -l 4 -Q "SELECT 1" -o /dev/null
+      interval: 5s
+      timeout: 6s
+      start_period: 25s
+      retries: 24
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
+    command: ["-S", "db", "-U", "sa", "-C", "-b", "-l", "5", "-i", "/init/create-database.sql"]
+    volumes:
+      - ./docker/sql:/init:ro
+
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    working_dir: /app/backend
+    command: ["dotnet", "watch", "--non-interactive", "run", "--no-launch-profile"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER: "1"
+      DOTNET_WATCH_SUPPRESS_BROWSER_REFRESH: "1"
+      ConnectionStrings__WorkItems: "Server=db,1433;Database=WorkItems;User ID=sa;Encrypt=True;TrustServerCertificate=True;Connect Timeout=5"
+      WorkItemsDbPassword: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5178:8080"
+    volumes:
+      - ./global.json:/app/global.json:ro
+      - ./backend:/app/backend
+      - api-bin:/app/backend/bin
+      - api-obj:/app/backend/obj
+      - nuget-cache:/root/.nuget/packages
+
+  web:
+    image: node:24-bookworm-slim
+    depends_on:
+      api:
+        condition: service_started
+    working_dir: /app/frontend
+    command: ["sh", "-ec", "npm ci --no-audit --no-fund && npm run dev"]
+    environment:
+      API_PROXY_TARGET: http://api:8080
+    ports:
+      - "127.0.0.1:5173:5173"
+    volumes:
+      - ./frontend:/app/frontend
+      - web-modules:/app/frontend/node_modules
+      - npm-cache:/root/.npm
+
+volumes:
+  sql-data:
+  api-bin:
+  api-obj:
+  nuget-cache:
+  web-modules:
+  npm-cache:
+

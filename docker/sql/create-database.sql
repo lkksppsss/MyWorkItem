@@ -1,6 +1,0 @@
-IF DB_ID(N'WorkItems') IS NULL
-BEGIN
-    CREATE DATABASE [WorkItems];
-END;
-GO
-

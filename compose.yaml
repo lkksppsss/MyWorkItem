@@ -20,24 +20,13 @@ services:
       start_period: 25s
       retries: 24
 
-  db-init:
-    image: mcr.microsoft.com/mssql/server:2022-latest
+  api:
+    build:
+      context: ./MyWorkItemApi/MyWorkItemApi
     depends_on:
       db:
         condition: service_healthy
-    environment:
-      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
-    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
-    command: ["-S", "db", "-U", "sa", "-C", "-b", "-l", "5", "-i", "/init/create-database.sql"]
-    volumes:
-      - ./docker/sql:/init:ro
-
-  api:
-    image: mcr.microsoft.com/dotnet/sdk:10.0
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
-    working_dir: /app/backend
+    working_dir: /app/MyWorkItemApi
     command: ["dotnet", "watch", "--non-interactive", "run", "--no-launch-profile"]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
@@ -51,9 +40,9 @@ services:
       - "127.0.0.1:5178:8080"
     volumes:
       - ./global.json:/app/global.json:ro
-      - ./backend:/app/backend
-      - api-bin:/app/backend/bin
-      - api-obj:/app/backend/obj
+      - ./MyWorkItemApi/MyWorkItemApi:/app/MyWorkItemApi
+      - api-bin:/app/MyWorkItemApi/bin
+      - api-obj:/app/MyWorkItemApi/obj
       - nuget-cache:/root/.nuget/packages
 
   web:

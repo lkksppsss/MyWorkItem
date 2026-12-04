@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MyWorkItemApi/MyWorkItemApi.csproj" />
+  <Project Path="MyWorkItemApi.Tests/MyWorkItemApi.Tests.csproj" />
+</Solution>

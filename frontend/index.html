@@ -7,10 +7,102 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="/work-items"><span class="brand-mark" aria-hidden="true">✓</span>My Work Item</a>
+        <nav id="account-nav" aria-label="主要導覽" hidden>
+          <a id="work-items-nav" href="/work-items">工作清單</a>
+          <a id="admin-nav" href="/admin/work-items" hidden>管理後台</a>
+          <span id="account-name" class="account-name"></span>
+          <button id="logout-button" type="button">登出</button>
+        </nav>
+      </div>
+    </header>
     <main>
-      <h1>My Work Item</h1>
-      <p id="connection-status" role="status">正在檢查 API 與資料庫連線…</p>
-      <button id="retry-button" type="button" hidden>重試連線</button>
+      <section id="connection-panel" class="page-card narrow" hidden>
+        <h1>連線檢查</h1>
+        <p id="connection-status" role="status">正在檢查 API 與資料庫連線…</p>
+        <button id="retry-button" type="button" hidden>重試連線</button>
+        <p><a class="button primary" href="/work-items">開啟工作清單</a></p>
+      </section>
+      <p id="session-status" class="feedback" role="status" hidden></p>
+      <section id="login-panel" class="page-card narrow" hidden>
+        <h1>登入工作清單</h1>
+        <form id="login-form">
+          <label for="login-name">帳號</label>
+          <input id="login-name" name="loginName" autocomplete="username" maxlength="100" required />
+          <label for="login-password">密碼</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="256" required />
+          <button class="primary" type="submit">登入</button>
+        </form>
+        <p id="login-status" class="feedback" role="status" hidden></p>
+      </section>
+      <div id="app" hidden>
+        <section id="work-items-panel" class="page-card" hidden>
+          <h1>工作清單</h1>
+          <div class="list-actions">
+            <label>排序
+              <select id="work-items-sort">
+                <option value="false">最新在前</option>
+                <option value="true">最舊在前</option>
+              </select>
+            </label>
+          </div>
+          <div id="selection-actions" class="selection-actions" hidden>
+            <label><input id="select-all-items" type="checkbox" /> 全選待確認項目</label>
+            <button id="confirm-items" class="primary" type="button" disabled>確認選取</button>
+          </div>
+          <ul id="work-items-rows" class="todo-list" aria-label="工作項目" hidden></ul>
+          <nav id="list-pagination" class="pagination" aria-label="工作清單分頁" hidden>
+            <button id="previous-page" type="button">上一頁</button>
+            <span id="page-number"></span>
+            <button id="next-page" type="button">下一頁</button>
+          </nav>
+          <p id="work-items-status" class="feedback" role="status" hidden></p>
+          <button id="list-retry-button" type="button" hidden>重新載入</button>
+        </section>
+        <section id="detail-panel" class="page-card" hidden>
+          <a id="detail-back" class="back-link" href="/work-items">← 返回列表</a>
+          <h1>工作項目詳情</h1>
+          <dl id="detail-fields" class="detail-fields" hidden>
+            <div><dt>編號</dt><dd id="detail-id"></dd></div>
+            <div><dt>狀態</dt><dd id="detail-state"></dd></div>
+            <div class="full-width"><dt>標題</dt><dd id="detail-title"></dd></div>
+            <div class="full-width"><dt>描述</dt><dd id="detail-description" class="description"></dd></div>
+            <div><dt>建立時間</dt><dd id="detail-created"></dd></div>
+            <div><dt>最後更新時間</dt><dd id="detail-updated"></dd></div>
+          </dl>
+          <p id="detail-status" class="feedback" role="status" hidden></p>
+        </section>
+        <section id="admin-panel" class="page-card" hidden>
+          <div class="page-heading">
+            <h1>管理工作項目</h1>
+            <a class="button primary" href="/admin/work-items/new">新增項目</a>
+          </div>
+          <ul id="admin-items" class="todo-list" aria-label="管理項目"></ul>
+          <p id="admin-status" class="feedback" role="status" hidden></p>
+        </section>
+        <section id="editor-panel" class="page-card narrow" hidden>
+          <a class="back-link" href="/admin/work-items">← 返回管理列表</a>
+          <h1 id="editor-heading">新增工作項目</h1>
+          <form id="editor-form" novalidate hidden>
+            <label for="editor-title">標題（必填）</label>
+            <input id="editor-title" name="title" maxlength="200" required aria-describedby="editor-title-error" />
+            <p id="editor-title-error" class="field-error" role="alert" hidden></p>
+            <label for="editor-description">描述（選填）</label>
+            <textarea id="editor-description" name="description" rows="6"></textarea>
+            <div class="form-actions">
+              <button class="primary" type="submit">儲存</button>
+              <a class="button" href="/admin/work-items">取消</a>
+            </div>
+          </form>
+          <p id="editor-status" class="feedback" role="status" hidden></p>
+        </section>
+        <section id="restricted-panel" class="page-card narrow" hidden>
+          <h1>沒有管理權限</h1>
+          <a class="back-link" href="/work-items">← 返回工作清單</a>
+        </section>
+      </div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>
